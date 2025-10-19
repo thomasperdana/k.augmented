@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LISTENER AI - Real-Time Meeting Intelligence</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-bg: #0f0f23;
+            --secondary-bg: #1a1a2e;
+            --card-bg: #16213e;
+            --accent-color: #0f4c75;
+            --highlight-color: #3282b8;
+            --text-primary: #e8e8e8;
+            --text-secondary: #a8a8a8;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #0f4c75 0%, #3282b8 100%);
+            --gradient-3: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: rgba(15, 15, 35, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 0;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: var(--highlight-color);
+        }
+
+        /* Hero Section */
+        .hero {
+            margin-top: 80px;
+            padding: 5rem 2rem;
+            background: var(--gradient-3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%230f4c75" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,133.3C960,128,1056,96,1152,90.7C1248,85,1344,107,1392,117.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+            background-size: cover;
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-text h1 {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .hero-text p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .hero-visual {
+            position: relative;
+            height: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .floating-cards {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .floating-card {
+            position: absolute;
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(50, 130, 184, 0.3);
+            animation: float 6s ease-in-out infinite;
+            width: 200px;
+        }
+
+        .floating-card:nth-child(1) {
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-card:nth-child(2) {
+            top: 50%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .floating-card:nth-child(3) {
+            bottom: 20%;
+            left: 30%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: var(--gradient-2);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 5px 15px rgba(50, 130, 184, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(50, 130, 184, 0.5);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 5rem 2rem;
+            background-color: var(--secondary-bg);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: var(--gradient-2);
+            border-radius: 2px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(50, 130, 184, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-2);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--highlight-color);
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .feature-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Detailed Features Section */
+        .detailed-features {
+            padding: 5rem 2rem;
+            background-color: var(--primary-bg);
+        }
+
+        .feature-detail {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 4rem;
+            align-items: center;
+        }
+
+        .feature-detail:nth-child(even) {
+            direction: rtl;
+        }
+
+        .feature-detail:nth-child(even) > * {
+            direction: ltr;
+        }
+
+        .feature-detail-content h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--highlight-color);
+        }
+
+        .feature-detail-content p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-examples {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .feature-examples h4 {
+            color: var(--highlight-color);
+            margin-bottom: 1rem;
+        }
+
+        .feature-examples ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .feature-examples li {
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .feature-examples li::before {
+            content: '→';
+            color: var(--highlight-color);
+            margin-right: 0.5rem;
+            font-weight: bold;
+        }
+
+        .feature-visual {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            height: 350px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Case Study Section */
+        .case-study {
+            padding: 5rem 2rem;
+            background-color: var(--secondary-bg);
+        }
+
+        .case-study-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .case-study-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .case-study-text {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .case-study-text h3 {
+            color: var(--highlight-color);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .case-study-text p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .case-study-data {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+        }
+
+        .data-point {
+            text-align: center;
+        }
+
+        .data-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--highlight-color);
+        }
+
+        .data-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            height: 400px;
+        }
+
+        /* Summary Table */
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2rem;
+            background: var(--card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .summary-table th {
+            background: var(--accent-color);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+        }
+
+        .summary-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+        }
+
+        .summary-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .summary-table tr:hover {
+            background: rgba(50, 130, 184, 0.1);
+        }
+
+        /* Video Section */
+        .video-section {
+            padding: 5rem 2rem;
+            background-color: var(--secondary-bg);
+        }
+
+        .video-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            margin-top: 2rem;
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(50, 130, 184, 0.2);
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--primary-bg);
+            padding: 3rem 2rem;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--highlight-color);
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .social-icons a {
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+        .social-icons a:hover {
+            color: var(--highlight-color);
+            transform: translateY(-3px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-text h1 {
+                font-size: 2rem;
+            }
+
+            .video-section {
+                padding: 3rem 1rem;
+            }
+
+            .video-wrapper {
+                margin-top: 1.5rem;
+                border-radius: 10px;
+            }
+
+            .feature-detail {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-detail:nth-child(even) {
+                direction: ltr;
+            }
+
+            .case-study-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Progress Bars */
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-2);
+            border-radius: 5px;
+            width: 0;
+            transition: width 1.5s ease;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--highlight-color);
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin: 2rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timeline-content {
+            width: 45%;
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .timeline-item:nth-child(even) .timeline-content {
+            margin-left: auto;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: var(--highlight-color);
+            border-radius: 50%;
+            border: 3px solid var(--primary-bg);
+        }
+
+        .timeline-time {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: -30px;
+            background: var(--highlight-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <div class="logo">
+                <i class="fas fa-microphone-alt"></i>
+                LISTENER AI
+            </div>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#details">Details</a></li>
+                <li><a href="#case-study">Case Study</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-text fade-in">
+                <h1>Transform Your Meetings with AI-Powered Intelligence</h1>
+                <p>LISTENER AI captures conversations in real-time, understands your screen context, and automates follow-ups to save you hours every week.</p>
+                <a href="#features" class="cta-button">Explore Features</a>
+            </div>
+            <div class="hero-visual">
+                <div class="floating-cards">
+                    <div class="floating-card">
+                        <i class="fas fa-clock" style="color: var(--highlight-color); font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <h4>Save 20+ Hours</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Per month on manual tasks</p>
+                    </div>
+                    <div class="floating-card">
+                        <i class="fas fa-users" style="color: var(--highlight-color); font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <h4>8 Participants</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Supported in real-time</p>
+                    </div>
+                    <div class="floating-card">
+                        <i class="fas fa-chart-line" style="color: var(--highlight-color); font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <h4>15% Success Rate</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Improvement in follow-ups</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Video Section -->
+    <section class="video-section">
+        <div class="container">
+            <div class="video-content fade-in">
+                <h2 class="section-title">Watch Our Demo</h2>
+                <div class="video-wrapper">
+                    <iframe
+                        width="100%"
+                        height="100%"
+                        src="https://www.youtube.com/embed/_etoIf3hOuk"
+                        title="LISTENER AI Demo"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section-title fade-in">Key Features</h2>
+            <div class="features-grid">
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-microphone"></i>
+                    </div>
+                    <h3 class="feature-title">Real-Time Conversation Capture</h3>
+                    <p class="feature-description">Instantly transcribes meetings, identifies key details like names, dates, decisions, and provides structured summaries.</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" data-width="95%"></div>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary);">95% Accuracy Rate</p>
+                </div>
+
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-desktop"></i>
+                    </div>
+                    <h3 class="feature-title">Contextual Awareness</h3>
+                    <p class="feature-description">Understands content on your screen - slides, spreadsheets, dashboards - and answers questions in plain language.</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" data-width="90%"></div>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary);">90% Context Understanding</p>
+                </div>
+
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h3 class="feature-title">Meeting Assistance</h3>
+                    <p class="feature-description">Adapts to different meeting types - sales calls, interviews, team meetings - with specialized assistance.</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" data-width="85%"></div>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary);">85% Meeting Type Recognition</p>
+                </div>
+
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-plug"></i>
+                    </div>
+                    <h3 class="feature-title">Workflow Integration</h3>
+                    <p class="feature-description">Seamlessly sends summaries and action items to Slack, project management tools, CRM, and email.</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" data-width="100%"></div>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary);">100% Tool Compatibility</p>
+                </div>
+
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <h3 class="feature-title">Multi-Platform Support</h3>
+                    <p class="feature-description">Available on Mac OS, Windows, and Linux with four modes: CLI, code editor, chat, and listener.</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" data-width="100%"></div>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary);">100% Platform Coverage</p>
+                </div>
+
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 class="feature-title">Advanced AI Models</h3>
+                    <p class="feature-description">Supports GPT-5, Claude, Gemini, and automatically selects the best model for each task.</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" data-width="92%"></div>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary);">92% Model Optimization</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detailed Features Section -->
+    <section class="detailed-features" id="details">
+        <div class="container">
+            <h2 class="section-title fade-in">Comprehensive Feature Breakdown</h2>
+            
+            <div class="feature-detail fade-in">
+                <div class="feature-detail-content">
+                    <h3>Real-Time Conversation Capture</h3>
+                    <p>LISTENER AI transcribes 9,000 words per hour instantly, automatically extracting and tagging names, dates, numbers, decisions, and side comments.</p>
+                    <div class="feature-examples">
+                        <h4>Key Capabilities:</h4>
+                        <ul>
+                            <li>Instant transcription with 95% accuracy</li>
+                            <li>Automatic extraction of 15+ names per meeting</li>
+                            <li>Identifies 5+ dates and 10+ numbers</li>
+                            <li>Captures 7+ decisions and 4+ side comments</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="feature-visual">
+                    <canvas id="conversationChart"></canvas>
+                </div>
+            </div>
+
+            <div class="feature-detail fade-in">
+                <div class="feature-detail-content">
+                    <h3>Contextual Awareness</h3>
+                    <p>The AI understands what's on your screen - slides, spreadsheets, dashboards, emails, and documents - allowing you to ask plain language questions about what you're viewing.</p>
+                    <div class="feature-examples">
+                        <h4>Example Questions:</h4>
+                        <ul>
+                            <li>"What are the three biggest priorities the customer mentioned?"</li>
+                            <li>"Did signup growth come from conversion or traffic spike?"</li>
+                            <li>"What are the differences between these proposals?"</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="feature-visual">
+                    <canvas id="contextChart"></canvas>
+                </div>
+            </div>
+
+            <div class="feature-detail fade-in">
+                <div class="feature-detail-content">
+                    <h3>Meeting Assistance Across Use Cases</h3>
+                    <p>LISTENER AI adapts to different meeting types with specialized assistance for sales calls, interviews, and team meetings.</p>
+                    <div class="feature-examples">
+                        <h4>Use Case Benefits:</h4>
+                        <ul>
+                            <li>Sales: 15% improvement in follow-up success rate</li>
+                            <li>Interviews: 50% reduction in debrief time</li>
+                            <li>Team meetings: 80% reduction in follow-up confusion</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="feature-visual">
+                    <canvas id="useCaseChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Case Study Section -->
+    <section class="case-study" id="case-study">
+        <div class="case-study-content">
+            <h2 class="section-title fade-in">Case Study: Real-World Impact</h2>
+            
+            <div class="case-study-grid">
+                <div class="case-study-text fade-in">
+                    <h3>Company Profile</h3>
+                    <p>A mid-sized software company with 8 participants in weekly 1-hour sales meetings implemented LISTENER AI to improve efficiency.</p>
+                    
+                    <div class="case-study-data">
+                        <div class="data-point">
+                            <div class="data-value">9,000</div>
+                            <div class="data-label">Words Transcribed</div>
+                        </div>
+                        <div class="data-point">
+                            <div class="data-value">20+</div>
+                            <div class="data-label">Hours Saved Monthly</div>
+                        </div>
+                        <div class="data-point">
+                            <div class="data-value">80%</div>
+                            <div class="data-label">Reduction in Confusion</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-container fade-in">
+                    <canvas id="timeSavingsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="fade-in" style="margin-top: 3rem;">
+                <h3 style="text-align: center; margin-bottom: 2rem; color: var(--highlight-color);">Monthly Time Savings Breakdown</h3>
+                <table class="summary-table">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Time Saved</th>
+                            <th>Impact</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Real-Time Conversation Capture</td>
+                            <td>16 hours</td>
+                            <td>Eliminates manual note-taking</td>
+                        </tr>
+                        <tr>
+                            <td>Contextual Awareness</td>
+                            <td>1 hour 20 minutes</td>
+                            <td>Speeds up data understanding</td>
+                        </tr>
+                        <tr>
+                            <td>Meeting Assistance</td>
+                            <td>Qualitative</td>
+                            <td>Improves follow-up success</td>
+                        </tr>
+                        <tr>
+                            <td>Workflow Integration</td>
+                            <td>3 hours</td>
+                            <td>Automates task creation</td>
+                        </tr>
+                        <tr>
+                            <td>Multi-Platform Support</td>
+                            <td>Qualitative</td>
+                            <td>Enhances adoption rate by 25%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="timeline fade-in" style="margin-top: 4rem;">
+                <h3 style="text-align: center; margin-bottom: 3rem; color: var(--highlight-color);">Implementation Timeline</h3>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h4>Initial Setup</h4>
+                        <p>Installation and configuration across all platforms</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-time">Week 1</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h4>Team Training</h4>
+                        <p>Onboarding and best practices implementation</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-time">Week 2</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h4>Full Integration</h4>
+                        <p>Connected to all workflow tools and systems</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-time">Week 3</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h4>Results Achieved</h4>
+                        <p>20+ hours saved monthly with improved efficiency</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-time">Week 4</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="footer-content">
+            <div class="logo" style="justify-content: center; margin-bottom: 2rem;">
+                <i class="fas fa-microphone-alt"></i>
+                LISTENER AI
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">Transform your meetings with AI-powered intelligence</p>
+            <div class="footer-links">
+                <a href="#features">Features</a>
+                <a href="#details">Details</a>
+                <a href="#case-study">Case Study</a>
+                <a href="#contact">Contact</a>
+            </div>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-linkedin"></i></a>
+                <a href="#"><i class="fab fa-github"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+            <p style="color: var(--text-secondary); margin-top: 2rem; font-size: 0.9rem;">© 2023 LISTENER AI. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Intersection Observer for fade-in animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    
+                    // Animate progress bars when visible
+                    if (entry.target.querySelector('.progress-fill')) {
+                        const progressFills = entry.target.querySelectorAll('.progress-fill');
+                        progressFills.forEach(fill => {
+                            const width = fill.getAttribute('data-width');
+                            setTimeout(() => {
+                                fill.style.width = width;
+                            }, 200);
+                        });
+                    }
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Chart.js configurations
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#e8e8e8'
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.1)'
+                    },
+                    ticks: {
+                        color: '#a8a8a8'
+                    }
+                },
+                x: {
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.1)'
+                    },
+                    ticks: {
+                        color: '#a8a8a8'
+                    }
+                }
+            }
+        };
+
+        // Conversation Capture Chart
+        const conversationCtx = document.getElementById('conversationChart').getContext('2d');
+        new Chart(conversationCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Names', 'Dates', 'Numbers', 'Decisions', 'Comments'],
+                datasets: [{
+                    label: 'Elements Captured per Meeting',
+                    data: [15, 5, 10, 7, 4],
+                    backgroundColor: [
+                        'rgba(50, 130, 184, 0.7)',
+                        'rgba(102, 126, 234, 0.7)',
+                        'rgba(118, 75, 162, 0.7)',
+                        'rgba(15, 76, 117, 0.7)',
+                        'rgba(50, 130, 184, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(50, 130, 184, 1)',
+                        'rgba(102, 126, 234, 1)',
+                        'rgba(118, 75, 162, 1)',
+                        'rgba(15, 76, 117, 1)',
+                        'rgba(50, 130, 184, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: chartOptions
+        });
+
+        // Context Awareness Chart
+        const contextCtx = document.getElementById('contextChart').getContext('2d');
+        new Chart(contextCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Slides', 'Spreadsheets', 'Dashboards', 'Emails', 'Documents'],
+                datasets: [{
+                    data: [30, 25, 20, 15, 10],
+                    backgroundColor: [
+                        'rgba(50, 130, 184, 0.7)',
+                        'rgba(102, 126, 234, 0.7)',
+                        'rgba(118, 75, 162, 0.7)',
+                        'rgba(15, 76, 117, 0.7)',
+                        'rgba(50, 130, 184, 0.7)'
+                    ],
+                    borderColor: '#0f0f23',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            color: '#e8e8e8',
+                            padding: 20
+                        }
+                    }
+                }
+            }
+        });
+
+        // Use Case Chart
+        const useCaseCtx = document.getElementById('useCaseChart').getContext('2d');
+        new Chart(useCaseCtx, {
+            type: 'radar',
+            data: {
+                labels: ['Sales Calls', 'Interviews', 'Team Meetings', 'Follow-up Rate', 'Decision Tracking'],
+                datasets: [{
+                    label: 'Effectiveness Score',
+                    data: [85, 90, 80, 85, 95],
+                    backgroundColor: 'rgba(50, 130, 184, 0.2)',
+                    borderColor: 'rgba(50, 130, 184, 1)',
+                    pointBackgroundColor: 'rgba(50, 130, 184, 1)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgba(50, 130, 184, 1)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        pointLabels: {
+                            color: '#e8e8e8'
+                        },
+                        ticks: {
+                            color: '#a8a8a8',
+                            backdropColor: 'transparent'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#e8e8e8'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Time Savings Chart
+        const timeSavingsCtx = document.getElementById('timeSavingsChart').getContext('2d');
+        new Chart(timeSavingsCtx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [{
+                    label: 'Hours Saved',
+                    data: [3, 7, 12, 20],
+                    backgroundColor: 'rgba(50, 130, 184, 0.2)',
+                    borderColor: 'rgba(50, 130, 184, 1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                ...chartOptions,
+                plugins: {
+                    ...chartOptions.plugins,
+                    title: {
+                        display: true,
+                        text: 'Cumulative Time Savings',
+                        color: '#e8e8e8',
+                        font: {
+                            size: 16
+                        }
+                    }
+                }
+            }
+        });
+
+        // Add parallax effect to hero section
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('.hero');
+            hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+        });
+    </script>
+</body>
+</html>
